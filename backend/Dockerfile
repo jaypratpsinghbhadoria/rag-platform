@@ -9,13 +9,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libmagic1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements-docker.txt requirements.txt ./
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements-docker.txt
+# Supports build context at repo root (Railway) or backend/ (local compose)
+COPY backend/requirements-docker.txt /tmp/req.txt
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r /tmp/req.txt
 
-COPY app ./app
-COPY tests ./tests
-COPY alembic.ini ./alembic.ini
-COPY alembic ./alembic
+COPY backend/app ./app
+COPY backend/tests ./tests
+COPY backend/alembic.ini ./alembic.ini
+COPY backend/alembic ./alembic
 
 RUN mkdir -p /app/data/uploads
 
